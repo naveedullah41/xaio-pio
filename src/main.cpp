@@ -29,7 +29,7 @@ void relay_on();
 void relay_off();
 
 /****** variables ******/
-uint32_t sensitivity = 15;
+uint32_t sensitivity = 22;
 float height = 2.8, threshold = 1.0;
 float rect_XL, rect_XR, rect_ZF, rect_ZB;
 
@@ -99,6 +99,8 @@ typedef enum {
 
 MMWAVE_STATUS status = NO_PEOPLE, last_status = NO_PEOPLE;
 float lux = 100;
+unsigned long lastPrint = 0;
+const unsigned long PRINT_INTERVAL = 10000; // 1 minute
 void loop() {
   /* get status */
   if (mmWave.update(100)) {
@@ -127,21 +129,6 @@ void loop() {
     }
   }
 
-  switch (status) {
-    case NO_PEOPLE:
-      Serial.printf("Waiting for people");
-      break;
-    case EXIST_PEOPLE:
-      Serial.printf("PEOPLE !!!");
-      break;
-    case PEOPLE_FALL:
-      Serial.printf("FALL !!!");
-      break;
-    default:
-      break;
-  }
-  Serial.print("\n");
-
   /* change interactive Light*/
   if (status != last_status) {  // switching LED
     switch (status) {
@@ -167,9 +154,29 @@ void loop() {
     BH1750.start(BH1750_QUALITY_HIGH2, 254);
   }
 
-  Serial.print("LUX: ");
-  Serial.print(lux);
-  Serial.print("\t");
+  /* print once per minute */
+  if (millis() - lastPrint >= PRINT_INTERVAL) {
+    lastPrint = millis();
+
+    Serial.print("LUX: ");
+    Serial.print(lux);
+    Serial.print("\t");
+
+    switch (status) {
+      case NO_PEOPLE:
+        Serial.printf("NO PEOPLE");
+        break;
+      case EXIST_PEOPLE:
+        Serial.printf("PEOPLE !!!");
+        break;
+      case PEOPLE_FALL:
+        Serial.printf("FALL !!!");
+        break;
+      default:
+        break;
+    }
+    Serial.print("\n");
+  }
 
   if ((status == EXIST_PEOPLE || status == PEOPLE_FALL) && lux < dark_lux) {
     relay_on();
