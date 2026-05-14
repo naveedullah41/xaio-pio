@@ -395,7 +395,6 @@ static void connectMQTT() {
   mqttSecureClient.setInsecure();
   mqttSecureClient.setTimeout(15);
   mqttSecureClient.setHandshakeTimeout(15);
-  wifiClient.setTimeout(5000);      // CRITICAL — underlying stream timeout, was missing
   mqttClient.setSocketTimeout(15);  // 15 s for WiFi (reference uses 15, NOT 30)
   mqttClient.setKeepAlive(60);
 
@@ -411,12 +410,6 @@ static void connectMQTT() {
                                lwtTopic, 1, true, "{\"status\":\"offline\"}", true);
   if (ok) {
     DBG_PRINTLN("[MQTT] Connected");
-
-    // Wait 500 ms after CONNACK BEFORE subscribe — matches reference mqttTxTask (vTaskDelay 500ms).
-    // HiveMQ sends a TLS Session Ticket record immediately after CONNACK.
-    // Subscribing too quickly causes the broker to receive a garbled/partial frame
-    // and close the session (state=-3). 500 ms lets the ticket be fully consumed.
-    delay(500);
 
     // Publish birth message (retained) — reference does this before subscriptions
     bool birthOk = mqttClient.publish(lwtTopic, "{\"status\":\"online\"}", true);
