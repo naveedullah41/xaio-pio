@@ -78,7 +78,7 @@ static const char DEFAULT_BOOTSTRAP_TOKEN[] = "979669c5-0e2f-4cf2-84b9-6f2140e4a
 **                          NETWORK CONFIGURATION
 *****************************************************************************************************/
 // WiFi credentials
-const char* ssid = "LAVUI_4G";
+const char* ssid = "LAVUI_4G1";
 const char* password = "Lavui@112";
 
 // Ethernet MAC address (must be unique on your LAN)
